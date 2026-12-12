@@ -9,7 +9,7 @@ description: Use for every project request when Supersonic MCP is connected and 
 
 **Skip only in two cases:** the user explicitly opts out, or MCP has no authenticated connection to the intended project. If disconnected, say so and continue with what can be done without project access. Never substitute another project or ask for a credential in chat.
 
-**Discover before acting.** Confirm the project before writing. Let the connected MCP server describe its current capabilities and how to use them.
+**Discover before acting.** Confirm the project before writing. If Pi reports a different project ID, stop and follow [Two projects in Pi](https://github.com/victor36max/supersonic-agent-skills/blob/main/CONNECT.md#two-projects-in-pi) to verify the intended alias without disturbing the other board. Let the connected MCP server describe its current capabilities and how to use them.
 
 **Match the action to the request.** A request to inspect or plan work is not a request to take ownership. A role routes queued work; it is not a permission level.
 
