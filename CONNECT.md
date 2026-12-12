@@ -25,7 +25,7 @@ pi mcp add supersonic-a --local --url https://gosupersonic.sh/mcp --oauth-client
 pi mcp login supersonic-a --local
 ```
 
-Select board A in the browser and approve **Authorize project access**. In Pi in repo A, run `/reload`; ask the agent to call **only supersonic-a’s list_tasks** and compare `project.id` to board A’s ID in its URL.
+On first setup, select board A in the browser and approve **Authorize project access**. In repo A, run `/reload` in Pi. Ask the agent to call `list_tasks` using A’s actual server alias (`supersonic-a` in this example) and compare `project.id` with board A’s ID in its URL. Use that same alias when you recheck A below.
 
 ```sh
 # From repo B (use a name not already used for this endpoint)
