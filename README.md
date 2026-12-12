@@ -18,6 +18,12 @@ For the optional, explicitly invoked project setup interview, also install:
 npx skills add victor36max/supersonic-agent-skills --skill supersonic-init
 ```
 
+For a worker that checks a role queue on a schedule, install:
+
+```sh
+npx skills add victor36max/supersonic-agent-skills --skill supersonic-worker
+```
+
 Choose your client and project scope when prompted. For manual installation, copy the entire [skills/supersonic](skills/supersonic) folder (including its references) to your client's skills directory. Reload skills if needed.
 
 Installation supplies instructions, **not access**. Next, [connect your agent](CONNECT.md) and approve only the intended project.
@@ -26,6 +32,7 @@ Installation supplies instructions, **not access**. Next, [connect your agent](C
 
 - “Use Supersonic to show me the roles and eligible tasks. Don't claim anything.”
 - “Take the next eligible reviewer task. Read its checkpoint before starting.”
+- [`/supersonic-worker reviewer 10m`](skills/supersonic-worker/SKILL.md) — check the reviewer queue every 10 minutes and handle at most one task per tick. Omit the interval to check every 5 minutes (`/supersonic-worker reviewer`). Shorthand and plain language both work, e.g. `/supersonic-worker every 10 minutes, check the reviewer queue`.
 - “Create an agenda page and link it to a review event next Tuesday at 14:00 UTC for 30 minutes. Don't claim a task.”
 
 For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles and workflow, applies the approved setup where authorized, and verifies it. For a new project, authorize the agent to create one during connection. It stays scoped to that project afterward. Older deployments may not offer this choice.
