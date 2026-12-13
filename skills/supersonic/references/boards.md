@@ -2,11 +2,11 @@
 
 **Discover before choosing.** `list_boards({})` returns `project_id`, active `boards`, and `archived_boards`. Verify the project first. If the user chose an active board, resolve it once and keep its ID across calls and renames. Without a selection, infer only a sole active board; with several active boards, ask for a choice before queue work. Do not replace an unavailable explicit target with the default. `open_board({board_id})` reads metadata for either state; it does not switch a session or authorize a project.
 
-**Create or rename only on request.** `create_board({name})` creates an active board with the project's current workflow; retain its returned ID. `rename_board({board_id, name})` changes the label, not the ID or links. There is no cross-board move or dependency, and no hard delete. Project membership, Documents and calendar are shared; role names, stage order and queues belong to each board.
+**Create or rename only on request.** For a custom workflow, send the approved `name` and `workflow` together in `create_board`. Send only `name` when the user wants project defaults. If the connected tool lacks the workflow input, tell the user before creating anything. Keep the returned board ID. `rename_board({board_id, name})` changes the label, not the ID or links. There is no cross-board move or dependency, and no hard delete. Project membership, Documents and calendar are shared; role names, stage order and queues belong to each board.
 
-## Example: configure Content without changing Engineering
+## Example: configure the Content board
 
-Suppose both boards exist, the user selected Content, and approved the workflow below for that **empty** board. Read both boards first and record Engineering’s workflow and queue as a comparison. From the verified directory bind `$content` to Content’s ID. Read Content with `open_board`; bind `$base` to **only** its observed `roles`, `statuses`, and `stage_order` as an object. Substitute these values (not the placeholder strings) in the following calls. Skip the update if the workflow already matches.
+The user selected the **empty** Content board and approved the workflow below. From the verified directory bind `$content` to Content’s ID. Read Content with `open_board`; bind `$base` to **only** its observed `roles`, `statuses`, and `stage_order` as an object. Substitute these values (not the placeholder strings) in the following calls. Skip the update if the workflow already matches.
 
 ```json
 [
@@ -23,7 +23,7 @@ Suppose both boards exist, the user selected Content, and approved the workflow 
 ]
 ```
 
-Check the returned project and board IDs and Content’s workflow. Reread Engineering by **its own** ID and compare with the baseline. No Engineering write or claim is part of this example.
+Verify the returned project and board IDs, roles, and ordered stages against the requested Content workflow.
 
 **Existing work changes the decision.** Before removing a role or stage used by tasks, agree on a destination in the proposed workflow. Include `role_replacements` or `stage_replacements` on the same update (for example, `{"stage_replacements":{"Ready":"Pitch"}}` when both stages are claimable). An in-use stage must keep its kind: a replacement cannot silently complete or reopen a prerequisite. Do not change a live lease’s role, working stage or recovery stage. On conflict the server rolls back the whole edit. For `stale_workflow`, reread the board and reconcile before resubmitting; for `workflow_in_use`, resolve the mapping or let the affected lease hand off before retrying.
 

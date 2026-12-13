@@ -18,6 +18,6 @@ Before queue work, resolve the requested board against the active `boards` list.
 - To create, rename or configure a board, follow [Board management](references/boards.md).
 - To inspect a task, read its current state, checkpoint and relevant evidence. Leave ownership unchanged.
 - To take, continue or hand off assigned work, follow [Queued work](references/queued-work.md).
-- For brainstorming and planning, read the relevant project Documents first. Discuss options against the brief and update it with decisions and open questions. Once a deliverable is agreed and ready for the board, make it a task with a clear completion criterion and a link to the brief. For document edits, backlog changes or scheduling, follow [Workspace management](references/workspace.md).
+- For brainstorming and planning, read the relevant project Documents first. Discuss options without changing the brief or board. Save decisions or create a task only when the user requests it or has already authorized that workflow. For an approved task, include a completion criterion and link the brief. For document edits, backlog changes or scheduling, follow [Workspace management](references/workspace.md).
 
 **Report the outcome.** Distinguish saved changes from suggestions. Give the user a reference to the result and name anything still blocked. If the server lacks a capability, explain the limitation rather than implying the action succeeded.
