@@ -35,7 +35,7 @@ pi mcp login supersonic-b --local
 
 Use a free loopback port if the listener is busy; changing ports alone does not select a different grant. Select project B, then **Authorize project access**. If B does not exist and the user wants to create it, choose **Let the agent create one new project** instead. That grant cannot read existing projects; after approved creation it is bound to the returned project ID.
 
-**Verify both before writing:** Reload Pi in repo B, call supersonic-b’s `list_boards({})`, and check `project_id` against B’s project URL (or the ID returned by creation). Back in A, reload and repeat the read with A’s original alias. Expect A → A and B → B, even when both queues are empty. On mismatch, stop: check the current directory, alias, URL and browser selection. Keep A signed in; use an unused alias for a fresh grant in B rather than logging out A or copying any credential. Record only the project-ID checks, not callback URLs or sign-in data.
+**Verify each existing-project grant before writing:** Reload Pi in repo B. If B has a new-project grant, use the [new-project connection check](#check-that-it-works). Otherwise call supersonic-b’s `list_boards({})` and check `project_id` against B’s project URL. Back in A, reload and repeat the read with A’s original alias. Expect A → A and B → B, even when both queues are empty. On mismatch, stop: check the current directory, alias, URL and browser selection. Keep A signed in; use an unused alias for a fresh grant in B rather than logging out A or copying any credential. Record only the project-ID checks, not callback URLs or sign-in data.
 
 ## Connecting over SSH
 
@@ -52,7 +52,9 @@ In the browser, check the workspace address and project name before you choose *
 
 ## Check that it works
 
-In the agent you just connected, ask:
+**New-project grant:** Ask the agent to list the available tools and confirm `create_project` is offered. That is the connection check: do not create a project or try to list boards. After you approve and create the project, compare its returned ID with `list_boards({}).project_id`.
+
+**Existing-project grant:** In the agent you just connected, ask:
 
 > List the active boards and verify the project ID. If there is more than one active board, ask which queue to read. Show its tasks without claiming or changing anything.
 
