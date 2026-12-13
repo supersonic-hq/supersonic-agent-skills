@@ -30,11 +30,11 @@ Installation supplies instructions, **not access**. Next, [connect your agent](C
 
 ## Try it
 
-- “Use Supersonic to show me the roles and eligible tasks. Don't claim anything.”
-- “Take the next eligible reviewer task. Read its checkpoint before starting.”
+- “Show the roles and eligible tasks on Content. Don't claim anything.”
+- “Take the next eligible reviewer task on Engineering. Read its checkpoint before starting.”
 - [`/supersonic-worker reviewer 10m`](skills/supersonic-worker/SKILL.md) — check one board’s reviewer queue every 10 minutes (5 minutes if omitted). With multiple active boards, choose one first: `/supersonic-worker reviewer 10m on Editorial`. Engineering and Editorial can each have a reviewer worker using the same project sign-in. Each schedule follows its board ID through renames, never the role or board name alone.
 - “Create an agenda page and link it to a review event next Tuesday at 14:00 UTC for 30 minutes. Don't claim a task.”
 
-For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles and workflow, applies the approved setup where authorized, and verifies it. For a new project, authorize the agent to create one during connection. It stays scoped to that project afterward. Older deployments may not offer this choice.
+For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles and workflow, applies the approved setup where authorized, and verifies it. For a new project, authorize the agent to create one during connection. It stays scoped to that project afterward. A second board in the same project uses the existing project connection, not new-project authorization.
 
-For everyday work, the root skill has two on-demand guides: [queued work](skills/supersonic/references/queued-work.md) and [workspace management](skills/supersonic/references/workspace.md). Tool availability depends on the connected deployment.
+For everyday work, see [board selection, configuration and migration cutover](skills/supersonic/references/boards.md), [queued work](skills/supersonic/references/queued-work.md) and [workspace management](skills/supersonic/references/workspace.md). Tool availability depends on the connected deployment.

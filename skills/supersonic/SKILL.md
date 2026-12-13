@@ -9,10 +9,13 @@ description: Use for every project request when Supersonic MCP is connected and 
 
 **Skip only in two cases:** the user explicitly opts out, or MCP has no authenticated connection to the intended project. If disconnected, say so and continue with what can be done without project access. Never substitute another project or ask for a credential in chat.
 
-**Discover before acting.** Confirm the project before writing. If Pi reports a different project ID, stop and follow [Two projects in Pi](https://github.com/victor36max/supersonic-agent-skills/blob/main/CONNECT.md#two-projects-in-pi) to verify the intended alias without disturbing the other board. Let the connected MCP server describe its current capabilities and how to use them.
+**Verify the project; select the board.** Discover the connected tools. Call `list_boards({})` and compare `project_id` with the intended project. On a project mismatch, stop; in Pi, verify the alias using [Two projects in Pi](https://github.com/victor36max/supersonic-agent-skills/blob/main/CONNECT.md#two-projects-in-pi). Boards **within** that project use the same grant; selecting another board needs no OAuth flow.
+
+Before queue work, resolve the requested board against the active `boards` list. Infer only a sole active board when none was specified. If several are active and the user hasn’t chosen, show their names and IDs and ask. Stop on an ambiguous name or a missing, foreign or archived explicit target. Neither the browser’s last board nor a matching role is a selection. Pass the resolved `board_id` on every board-scoped call; verify `list_tasks({board_id})` returns the expected `project.id` and `board.id`. Documents and calendar events remain project-scoped; they need no queue selection. If board-aware operations are unavailable, report that rather than issuing unscoped queue commands.
 
 **Match the action to the request.** A request to inspect or plan work is not a request to take ownership. A role routes queued work; it is not a permission level.
 
+- To create, rename or configure a board, or resume after the default-board migration, follow [Board management and cutover](references/boards.md).
 - To inspect a task, read its current state, checkpoint and relevant evidence. Leave ownership unchanged.
 - To take, continue or hand off assigned work, follow [Queued work](references/queued-work.md).
 - For brainstorming and planning, read the relevant project Documents first. Discuss options against the brief and update it with decisions and open questions. Once a deliverable is agreed and ready for the board, make it a task with a clear completion criterion and a link to the brief. For document edits, backlog changes or scheduling, follow [Workspace management](references/workspace.md).
