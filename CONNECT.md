@@ -11,13 +11,13 @@ Open your project in [Supersonic](https://gosupersonic.sh) (or your team’s Sup
 | Claude Code | Run the add command in your project directory. Open `/mcp` in Claude Code, select `supersonic`, and authenticate. |
 | Codex | Run the add command, then the login command. If the callback is rejected, ask your workspace administrator to check the exact callback URL printed by Codex, including its path. |
 | Gemini CLI | Merge the server entry into your settings without replacing other servers. Restart Gemini CLI and run `/mcp auth supersonic`. |
-| Pi | Run the add and login commands in the trusted directory where you use Pi. For a second board or an unexpected project ID, see [Two projects in Pi](#two-projects-in-pi). |
+| Pi | Run the add and login commands in the trusted directory where you use Pi. For a second **project** or an unexpected project ID, see [Two projects in Pi](#two-projects-in-pi). |
 
 ## Two projects in Pi
 
-`--local` puts server configuration in the trusted repo’s `.pi/mcp.json`. It does **not** make credentials repo-local. Pi reuses a sign-in by **server name and URL**. If two repos use the same name at the same endpoint, they can open the same board.
+`--local` puts server configuration in the trusted repo’s `.pi/mcp.json`. It does **not** make credentials repo-local. Pi reuses a sign-in by **server name and URL**. If two repos use the same name at the same endpoint, they can open the same project. A second board within that project needs no new alias or grant: call `list_boards` and select its board ID.
 
-For example, connect repo A to board A and repo B to board B on the same machine. Use the public client and endpoint shown by your workspace. If A already works, keep its current alias and **skip its login**.
+For example, connect repo A to project A and repo B to project B on the same machine. Use the public client and endpoint shown by your workspace. If A already works, keep its current alias and **skip its login**.
 
 ```sh
 # From repo A (first setup only)
@@ -25,7 +25,7 @@ pi mcp add supersonic-a --local --url https://gosupersonic.sh/mcp --oauth-client
 pi mcp login supersonic-a --local
 ```
 
-On first setup, select board A in the browser and approve **Authorize project access**. In repo A, run `/reload` in Pi. Ask the agent to call `list_tasks` using A’s actual server alias (`supersonic-a` in this example) and compare `project.id` with board A’s ID in its URL. Use that same alias when you recheck A below.
+On first setup, select project A in the browser and approve **Authorize project access**. In repo A, run `/reload` in Pi. Ask the agent to call `list_boards({})` using A’s actual server alias (`supersonic-a` in this example) and compare `project_id` with the project ID in A’s `/projects/<project-id>` URL. Use that same alias when you recheck A below.
 
 ```sh
 # From repo B (use a name not already used for this endpoint)
@@ -33,9 +33,9 @@ pi mcp add supersonic-b --local --url https://gosupersonic.sh/mcp --oauth-client
 pi mcp login supersonic-b --local
 ```
 
-Use a free loopback port if the listener is busy; changing ports alone does not select a different grant. Select board B, then **Authorize project access**. If B does not exist and the user wants to create it, choose **Let the agent create one new project** instead. That grant cannot read existing projects; after approved creation it is bound to the returned project ID.
+Use a free loopback port if the listener is busy; changing ports alone does not select a different grant. Select project B, then **Authorize project access**. If B does not exist and the user wants to create it, choose **Let the agent create one new project** instead. That grant cannot read existing projects; after approved creation it is bound to the returned project ID.
 
-**Verify both before writing:** Reload Pi in repo B, call supersonic-b’s `list_tasks`, and check its project ID against B’s board URL (or the ID returned by creation). Back in A, reload and repeat the read with A’s original alias. Expect A → A and B → B, even when both queues are empty. On mismatch, stop: check the current directory, alias, URL and browser selection. Keep A signed in; use an unused alias for a fresh grant in B rather than logging out A or copying any credential. Record only the project-ID checks, not callback URLs or sign-in data.
+**Verify both before writing:** Reload Pi in repo B, call supersonic-b’s `list_boards({})`, and check `project_id` against B’s project URL (or the ID returned by creation). Back in A, reload and repeat the read with A’s original alias. Expect A → A and B → B, even when both queues are empty. On mismatch, stop: check the current directory, alias, URL and browser selection. Keep A signed in; use an unused alias for a fresh grant in B rather than logging out A or copying any credential. Record only the project-ID checks, not callback URLs or sign-in data.
 
 ## Connecting over SSH
 
@@ -54,9 +54,9 @@ In the browser, check the workspace address and project name before you choose *
 
 In the agent you just connected, ask:
 
-> List the tasks in this Supersonic project. Don’t claim or change anything.
+> List the active boards and verify the project ID. If there is more than one active board, ask which queue to read. Show its tasks without claiming or changing anything.
 
-Compare the result with your board. An empty list is correct for an empty project. If the agent reports a different project’s tasks, stop and reconnect to the intended project before asking it to make changes.
+Compare the result with your board. An empty task list is correct for an empty board. Compare `list_tasks({board_id}).board.id` with the chosen board ID, not the project ID. If the agent reports a different project’s tasks, stop and reconnect to the intended project before asking it to make changes.
 
 - **Installed the skill but your agent has no tools?** Installing instructions doesn’t connect a server. Follow the client step above; don’t reinstall the skill.
 - **The board says access is authorized but the client can’t read tasks?** The board checks for a project grant, not a live connection from this client. Check the server and login status in your client, confirm the workspace address, then retry the read.
