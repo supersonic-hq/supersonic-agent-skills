@@ -1,28 +1,31 @@
 ---
 name: supersonic-worker
-description: Run a Supersonic worker for one role at a chosen interval, handling at most one task per tick.
+description: Run a Supersonic worker for one board and role at a chosen interval, handling at most one task per tick.
 disable-model-invocation: true
 ---
 
 # Run a scheduled worker
 
-Accept shorthand or plain language, in either order. These all mean the same thing:
+Accept shorthand or plain language, in either order:
 
-- `/supersonic-worker reviewer 10`
-- `/supersonic-worker reviewer 10m`
-- `/supersonic-worker every 10 minutes, check the reviewer queue`
+- `/supersonic-worker reviewer 10m on Editorial`
+- `/supersonic-worker every 10 minutes, check the reviewer queue on board <board ID>`
+- `/supersonic-worker reviewer 10` — infer only a sole active board.
 
-If the interval is omitted, use 5 minutes: `/supersonic-worker reviewer` is equivalent to `/supersonic-worker reviewer 5m`. A bare number means minutes. Accept explicit durations such as `90s`, `1h` or `half an hour`. If the scheduler cannot represent the requested cadence, offer a supported interval rather than silently rounding.
+The default interval is 5 minutes. A bare number means minutes. Accept explicit durations such as `90s`, `1h` or `half an hour`. If the scheduler cannot represent the requested cadence, offer a supported interval rather than silently rounding.
 
-**Start.** Use the supplied role and interval without asking again. Check the connected project and role queue; ask only if the role is missing or an input is invalid. Check that this harness can wake an agent with project access and run ticks serially. Use its native recurring prompt, or rearm a one-shot wakeup after each tick. Reuse a matching schedule for this worker rather than starting a duplicate. If scheduling is unavailable, explain the limitation and offer a single tick instead.
+## Start
 
-**Schedule the tick, not the setup.** Give the callback the tick instructions below, the expected project identity and the role. Keep credentials and lease IDs out of scheduled prompts. Report the verified cadence, whether the harness must stay open, and how to cancel this worker’s schedule.
+1. Discover the connected server's tools. Require `list_boards` and board-aware queue operations; if unavailable, do not start a legacy worker. Call `list_boards({})` and verify its `project_id` is the intended project. Boards in one project share the project grant; do not request another login to select a board.
+2. Resolve the user's board against the active boards in this result. A unique name is a setup convenience; persist its **ID**, not its name. With multiple active boards and no selection (even if only one lists the requested role), or an ambiguous name, show names and IDs and ask. With no active board or an unavailable explicit target, stop. Do not schedule or claim. Never substitute a default or last-viewed board for an explicit choice.
+3. Call `list_tasks({board_id})`. Check `project.id`, `board.id`, and the requested role in `board.roles`. Confirm the harness can wake an agent with this connection and run serially. Reuse a matching schedule for this connection, project ID, board ID, role and cadence; a reviewer schedule for another board is not a duplicate. If scheduling is unavailable, offer a single tick.
+4. Schedule **the tick below**, not setup. Put the verified project ID, stable board ID, role and connection alias in the callback. Keep credentials and lease IDs out. Report the target, cadence, whether the harness must stay open and how to cancel this specific schedule.
 
 ## One tick
 
-1. Check that the authenticated project still matches. Stop the schedule and notify the user if access or scope has changed. Skip this tick if the previous one is still running; never catch up missed ticks in a burst.
-2. Use the same non-secret `run_id` throughout this execution and a different ID for independent sessions. Call `claim_next` once for the configured role. If empty or blocked, end the tick and wait for the next scheduled wakeup. If the claim outcome is uncertain, reconcile ownership before doing any work.
-3. On a confirmed claim, read the task, latest checkpoint and linked Documents. Carry out the assigned work and verify it against the task’s completion criteria. Renew before lease expiry during long work; the polling interval is not a lease renewal. If ownership is lost, stop acting on the task.
-4. Record what was saved, where to find it, what was verified and what remains. Hand off the same task for review if required, or to its completed stage if the criteria are met. If blocked, checkpoint the blocker and use the project’s configured handoff or release path. Verify the result before reporting it. End the tick here, even if more work is ready.
+1. Skip overlapping or stale ticks; never catch up. On the same connection call `list_boards({})`; verify the pinned project ID and that the pinned board ID is still active. Call `list_tasks({board_id})` and recheck both IDs and the board's role. A rename alone is fine. On missing, archived, foreign or mismatched target, lost access/role or lost board-aware capability, stop this schedule and notify the user, without claiming or retargeting. On an inconclusive read, do no work.
+2. Pass that **same board_id on every board-scoped call**, including reads, renewals and handoff. Use the same non-secret `run_id` throughout this execution and a different ID for independent sessions. Call `claim_next({board_id, role, run_id})` once. End on empty or blocked. On an uncertain outcome reconcile ownership on the pinned board before work; never retry on another board.
+3. On a confirmed claim, verify the task's `board_id`. Read the task, latest checkpoint and linked Documents (Documents remain project-scoped). Verify assigned work against the completion criteria. Renew before expiry, independently of polling; stop acting if ownership is lost.
+4. Checkpoint what was saved, where, verification and remaining work. Route the same task on this board to required review or its completed stage according to **this board’s workflow**. If blocked, use its configured handoff or release path. Verify the result on the pinned board and end the tick, even if more work is ready.
 
-**Stop.** On request, cancel only this worker’s future ticks and confirm cancellation. If mid-task, checkpoint saved progress and release or hand off while the lease is valid.
+**Stop and cutover.** On request cancel only this worker's future ticks. Before a board migration, pause all affected legacy schedules; let active runs finish or checkpoint and release while their leases are valid. Keep schedules paused during migration and validation. After the operator confirms reopening, run Start for each intended board and role with the updated skill; create fresh ID-pinned callbacks, not copies of role-only prompts. Do not replay missed ticks.
