@@ -15,7 +15,7 @@ Before queue work, resolve the requested board against the active `boards` list.
 
 **Match the action to the request.** A request to inspect or plan work is not a request to take ownership. A role routes queued work; it is not a permission level.
 
-- To create, rename or configure a board, or resume after the default-board migration, follow [Board management and cutover](references/boards.md).
+- To create, rename or configure a board, follow [Board management](references/boards.md).
 - To inspect a task, read its current state, checkpoint and relevant evidence. Leave ownership unchanged.
 - To take, continue or hand off assigned work, follow [Queued work](references/queued-work.md).
 - For brainstorming and planning, read the relevant project Documents first. Discuss options against the brief and update it with decisions and open questions. Once a deliverable is agreed and ready for the board, make it a task with a clear completion criterion and a link to the brief. For document edits, backlog changes or scheduling, follow [Workspace management](references/workspace.md).

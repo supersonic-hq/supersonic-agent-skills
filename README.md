@@ -37,4 +37,4 @@ Installation supplies instructions, **not access**. Next, [connect your agent](C
 
 For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles and workflow, applies the approved setup where authorized, and verifies it. For a new project, authorize the agent to create one during connection. It stays scoped to that project afterward. A second board in the same project uses the existing project connection, not new-project authorization.
 
-For everyday work, see [board selection, configuration and migration cutover](skills/supersonic/references/boards.md), [queued work](skills/supersonic/references/queued-work.md) and [workspace management](skills/supersonic/references/workspace.md). Tool availability depends on the connected deployment.
+For everyday work, see [board selection and configuration](skills/supersonic/references/boards.md), [queued work](skills/supersonic/references/queued-work.md) and [workspace management](skills/supersonic/references/workspace.md). Tool availability depends on the connected deployment.
