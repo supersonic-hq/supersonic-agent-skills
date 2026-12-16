@@ -5,13 +5,18 @@ description: Use for every project request when Supersonic MCP is connected and 
 
 # Work in Supersonic
 
-**Use Supersonic for every project request.** Unless the user explicitly asks you not to use Supersonic, start by reading the relevant state in the connected project. Do this even for a coding request or a question that never mentions Supersonic. For a question, a read is enough. For work that changes project state, record the relevant outcome there so the next person or agent can find it. Using Supersonic does not mean creating or claiming a task for every request.
+**Use Supersonic for every project request.** Unless the user explicitly asks you not to use Supersonic, start by reading the relevant state in the target project. Do this even for a coding request or a question that never mentions Supersonic. For a question, a read is enough. For work that changes project state, record the relevant outcome there so the next person or agent can find it. Using Supersonic does not mean creating or claiming a task for every request.
 
 **Skip only in two cases:** the user explicitly opts out, or MCP has no authenticated connection to the intended project. If disconnected, say so and continue with what can be done without project access. Never substitute another project or ask for a credential in chat.
 
-**Verify the project; select the board.** Discover the connected tools. Call `list_boards({})` and compare `project_id` with the intended project. On a project mismatch, stop; in Pi, verify the alias using [Two projects in Pi](https://github.com/victor36max/supersonic-agent-skills/blob/main/CONNECT.md#two-projects-in-pi). Boards **within** that project use the same grant; selecting another board needs no OAuth flow.
+**Resolve the project; select the board.** Discover the connected tools and resolve `project_id` before any project-scoped call:
 
-Before queue work, resolve the requested board against the active `boards` list. Infer only a sole active board when none was specified. If several are active and the user hasn’t chosen, show their names and IDs and ask. Stop on an ambiguous name or a missing, foreign or archived explicit target. Neither the browser’s last board nor a matching role is a selection. Pass the resolved `board_id` on every board-scoped call; verify `list_tasks({board_id})` returns the expected `project.id` and `board.id`. Documents and calendar events remain project-scoped; they need no queue selection. If board-aware operations are unavailable, report that rather than issuing unscoped queue commands.
+1. Check `.supersonic.json` in the repository root if present (non-secret `{"project_id": "<uuid>", "board_id": "<uuid>"}`). Verify its `project_id` appears in `list_projects({})` (or `list_boards({project_id})` on older single-project servers).
+2. Otherwise call `list_projects({})`. Infer only a sole active project. If multiple active projects exist, show their names and IDs, ask which project belongs to this repo, and offer to save `.supersonic.json`.
+
+Pass the verified `project_id` on every project-scoped MCP call; stop on a project mismatch or unavailable target rather than writing to another project. For connection setup or API-key project access, see [CONNECT.md](https://github.com/victor36max/supersonic-agent-skills/blob/main/CONNECT.md).
+
+Before queue work, call `list_boards({project_id})` and resolve the requested board against the active `boards` list (using `.supersonic.json`’s `board_id` when present and no other board was specified). Infer only a sole active board when none was specified. If several are active and the user hasn’t chosen, show their names and IDs and ask. Stop on an ambiguous name or a missing, foreign or archived explicit target. Neither the browser’s last board nor a matching role is a selection. Pass both `project_id` and `board_id` on every board-scoped call; verify `list_tasks({project_id, board_id})` returns the expected `project.id` and `board.id`. Documents and calendar events remain project-scoped; pass `project_id` with no queue selection. If board-aware operations are unavailable, report that rather than issuing unscoped queue commands.
 
 **Match the action to the request.** A request to inspect, plan or queue work is not a request to take ownership. A role routes queued work; it is not a permission level.
 
