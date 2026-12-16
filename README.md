@@ -26,7 +26,7 @@ npx skills add victor36max/supersonic-agent-skills --skill supersonic-worker
 
 Choose your client and project scope when prompted. For manual installation, copy the entire [skills/supersonic](skills/supersonic) folder (including its references) to your client's skills directory. Reload skills if needed.
 
-Installation supplies instructions, **not access**. Next, [connect your agent](CONNECT.md) and approve only the intended project.
+Installation supplies instructions, **not access**. Next, [connect your agent](CONNECT.md) once over account-scoped OAuth (or with an account API key scoped to all or selected projects).
 
 ## Try it
 
@@ -35,6 +35,6 @@ Installation supplies instructions, **not access**. Next, [connect your agent](C
 - [`/supersonic-worker reviewer 10m`](skills/supersonic-worker/SKILL.md) — check one board’s role queue(s) (e.g. `reviewer` or `developer,reviewer`) every 10 minutes (`4m` if omitted), backing off up to `60m` when the board has no active leases, or use `/supersonic-worker drain developer` to work until empty with no schedule. With multiple active boards, choose one first: `/supersonic-worker reviewer 10m on Editorial`. Engineering and Editorial can each have a reviewer worker using the same project sign-in. Each schedule follows its board ID through renames, never the role or board name alone.
 - “Create an agenda page and link it to a review event next Tuesday at 14:00 UTC for 30 minutes. Don't claim a task.”
 
-For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles and workflow, applies the approved setup where authorized, and verifies it. For a new project, authorize the agent to create one during connection. It stays scoped to that project afterward. A second board in the same project uses the existing project connection, not new-project authorization.
+For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles and workflow, applies the approved setup directly over your account-scoped connection (or an `All projects` API key), verifies it, and offers to save `.supersonic.json` in your repo. A second board in the same project uses `create_board` on the same connection.
 
 For everyday work, see [board selection and configuration](skills/supersonic/references/boards.md), [queued work](skills/supersonic/references/queued-work.md) and [workspace management](skills/supersonic/references/workspace.md). Tool availability depends on the connected deployment.
