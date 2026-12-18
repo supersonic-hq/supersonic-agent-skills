@@ -10,13 +10,15 @@ Accept shorthand or plain language, in either order:
 
 - `/supersonic-worker reviewer 10m on Editorial`
 - `/supersonic-worker developer,reviewer on Engineering`
+- `/supersonic-worker all on Engineering` — watch every role on the board (downstream-first order).
+- `/supersonic-worker all except owner on Engineering` — exclude specific roles (also combines with `drain` or an interval, e.g. `drain all`, `all 10m on Editorial`).
 - `/supersonic-worker drain developer on Engineering` — work back-to-back until empty, no schedule.
 - `/supersonic-worker reviewer 10` — infer only a sole active board.
 
 Two modes:
 
 1. **Scheduled mode** (default): base interval `4m` (a bare number means minutes; accept explicit durations like `90s`, `15m`, `1h`). When a tick finds work, drain available tasks back-to-back until every watched role returns `empty` or `blocked`; then sleep at the base interval while work is active on the board and back off exponentially up to `max(base, 60m)` when quiescent. Do not add idle auto-stop or max-backoff knobs.
-2. **`drain` mode**: skip scheduling, run **One tick** back-to-back until all requested roles return `empty` or `blocked`, then stop immediately.
+2. **`drain` mode**: skip scheduling, run **One tick** back-to-back until every watched role returns `empty` or `blocked`, then stop immediately.
 
 If the scheduler cannot represent a requested cadence, offer a supported interval rather than silently rounding.
 
@@ -28,10 +30,13 @@ If the scheduler cannot represent a requested cadence, offer a supported interva
    - Otherwise call `list_projects({})` (if available): infer only a sole active project. With multiple active projects and no selection, show names and IDs and ask; with no permitted project or a mismatch, stop without scheduling or claiming.
    - Call `list_boards({project_id})` and verify its returned `project_id` matches.
 3. Resolve the user's board against the active boards in `list_boards({project_id})` (using `.supersonic.json`’s `board_id` when present and no other board was named). A unique name is a setup convenience; persist its **ID**, not its name. With multiple active boards and no selection (even if only one lists the requested role), or an ambiguous name, show names and IDs and ask. With no active board or an unavailable explicit target, stop. Do not schedule or claim. Never substitute a default or last-viewed board for an explicit choice.
-4. Verify the target board and every requested role: call `open_board({project_id, board_id})` (fall back to `list_tasks({project_id, board_id})` only on older servers lacking `open_board`). Confirm the board is active (`archived: false`), its `id` matches, and every requested role is in `roles`.
-5. For `drain` mode, run **One tick** back-to-back until all requested roles return `empty` or `blocked`, then stop and report what was completed or blocked.
-6. For scheduled mode, confirm the harness can wake an agent with this connection and run serially (preferring stateless/fresh ticks or dropping idle tick turns where supported). Reuse a matching schedule for this connection, project ID, board ID, role list and base cadence; a schedule for another project or board is not a duplicate. If scheduling is unavailable, offer a single tick or `drain` mode. If the harness cannot reschedule dynamically to implement backoff, tell the user up front.
-7. Schedule **One tick** below, not setup. Put the verified `project_id`, stable `board_id`, ordered role list, base interval, current backoff interval (starting at the base interval) and connection alias in the callback. Save the instruction to look up guidance on pickup/resume, **not** the guidance text. Keep credentials and lease IDs out of the callback. Report the target project and board, roles, base interval and `max(base, 60m)` backoff cap, whether the harness must stay open and how to cancel this specific schedule.
+4. Verify the target board and resolve the ordered role list: call `open_board({project_id, board_id})` (fall back to `list_tasks({project_id, board_id})` only on older servers lacking `open_board`). Confirm the board is active (`archived: false`) and its `id` matches. Resolve roles against `board.roles`:
+   - **`all` (with optional exclusions such as `except owner` or plain-language equivalents):** validate every excluded role against `board.roles`, remove excluded roles, and reverse the remaining `board.roles` order (downstream first, e.g. `["developer", "reviewer"]` → `["reviewer", "developer"]`) so review/finishing work clears before new tasks pile up.
+   - **Explicit role list (e.g. `developer,reviewer`):** validate every requested role against `board.roles` and preserve the user’s stated order.
+   - If any requested or excluded role is unknown, or resolution leaves zero claimable roles, stop and report the valid `board.roles` without scheduling or claiming.
+5. For `drain` mode, report the target project, board and resolved ordered role list, then run **One tick** back-to-back until every watched role returns `empty` or `blocked`, then stop and report what was completed or blocked.
+6. For scheduled mode, confirm the harness can wake an agent with this connection and run serially (preferring stateless/fresh ticks or dropping idle tick turns where supported). Reuse a matching schedule for this connection, project ID, board ID, resolved ordered role list and base cadence; a schedule for another project or board is not a duplicate. If scheduling is unavailable, offer a single tick or `drain` mode. If the harness cannot reschedule dynamically to implement backoff, tell the user up front.
+7. Schedule **One tick** below, not setup. Put the verified `project_id`, stable `board_id`, resolved ordered role list (never the raw `all` shorthand, so workflow role removals or renames still trigger reconcile-and-cancel rather than silent retargeting), base interval, current backoff interval (starting at the base interval) and connection alias in the callback. Save the instruction to look up guidance on pickup/resume, **not** the guidance text. Keep credentials and lease IDs out of the callback. Report the target project and board, resolved ordered role list, base interval and `max(base, 60m)` backoff cap, whether the harness must stay open and how to cancel this specific schedule.
 
 ## One tick
 
