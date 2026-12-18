@@ -25,7 +25,7 @@ Before queue work, call `list_boards({project_id})` and resolve the requested bo
 - To create, rename or configure a board, follow [Board management](references/boards.md).
 - To inspect a task, read its current state, checkpoint and relevant evidence. Leave ownership unchanged.
 - On manual pickup or resume, read current guidance for the selected board ID and exact role before acting. For the lookup, fallback and handoff rules, follow [Queued work](references/queued-work.md).
-- For brainstorming and planning, read the relevant project Documents first. Discuss options without changing the brief or board. Save decisions or create a task only when the user requests it or has already authorized that workflow. For an approved task, include a completion criterion and link the brief. For document edits, backlog changes or scheduling, follow [Workspace management](references/workspace.md).
+- For brainstorming and planning, read the relevant project Documents first. Discuss options without changing the brief or board. Save decisions or create a task only when the user requests it or has already authorized that workflow. For an approved task, include a completion criterion and link the brief. For creating or editing documents, backlog changes or scheduling, follow [Workspace management](references/workspace.md).
 
 **Keep changing implementation progress in tasks.** Record current execution status in task checkpoints. Documents hold durable specifications, decisions and rationale, and link to tasks for progress rather than maintaining duplicate status summaries. Useful dated outcomes may remain as lasting knowledge; distinguish a recorded merge from a verified deployment. Follow board guidance for task-local discovery proposals.
 
