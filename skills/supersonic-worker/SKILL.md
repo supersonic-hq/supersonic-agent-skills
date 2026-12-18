@@ -6,14 +6,15 @@ disable-model-invocation: true
 
 # Run a worker
 
-Accept shorthand or plain language, in either order:
+Accept shorthand or plain language, in either order (omitting roles defaults to `all`, in downstream-first order):
 
-- `/supersonic-worker reviewer 10m on Editorial`
-- `/supersonic-worker developer,reviewer on Engineering`
-- `/supersonic-worker all on Engineering` — watch every role on the board (downstream-first order).
-- `/supersonic-worker all except owner on Engineering` — exclude specific roles (also combines with `drain`, `parallel <N>` / `concurrency=<N>`, or an interval, e.g. `drain all`, `all 10m on Editorial`).
+- `/supersonic-worker` — watch every role on the resolved board (downstream-first order) on the default `4m` schedule.
+- `/supersonic-worker drain` — work every role back-to-back until empty, no schedule (also `/supersonic-worker drain developer on Engineering`).
+- `/supersonic-worker except owner` — watch every role except excluded ones (also `/supersonic-worker all except owner on Engineering`, or combined with `drain`, `parallel <N>` / `concurrency=<N>`, or an interval such as `/supersonic-worker 10m`, `/supersonic-worker parallel 2`, `/supersonic-worker on Engineering`).
+- `/supersonic-worker all on Engineering` — explicit `all` shorthand (identical to omitting roles).
 - `/supersonic-worker all parallel 2 on Engineering` — run up to `concurrency` parallel subagents (`parallel <N>`, `concurrency=<N>`, or plain language; integer `>= 1`, default `1` / serial) when isolated per-subagent workspaces are available.
-- `/supersonic-worker drain developer on Engineering` — work back-to-back until empty, no schedule.
+- `/supersonic-worker developer,reviewer on Engineering` — explicit role list (preserves stated order).
+- `/supersonic-worker reviewer 10m on Editorial`
 - `/supersonic-worker reviewer 10` — infer only a sole active board.
 
 Two modes:
@@ -32,13 +33,13 @@ If the scheduler cannot represent a requested cadence, offer a supported interva
    - Call `list_boards({project_id})` and verify its returned `project_id` matches.
 3. Resolve the user's board against the active boards in `list_boards({project_id})` (using `.supersonic.json`’s `board_id` when present and no other board was named). A unique name is a setup convenience; persist its **ID**, not its name. With multiple active boards and no selection (even if only one lists the requested role), or an ambiguous name, show names and IDs and ask. With no active board or an unavailable explicit target, stop. Do not schedule or claim. Never substitute a default or last-viewed board for an explicit choice.
 4. Verify the target board and resolve the ordered role list: call `open_board({project_id, board_id})` (fall back to `list_tasks({project_id, board_id})` only on older servers lacking `open_board`). Confirm the board is active (`archived: false`) and its `id` matches. Resolve roles against `board.roles`:
-   - **`all` (with optional exclusions such as `except owner` or plain-language equivalents):** validate every excluded role against `board.roles`, remove excluded roles, and reverse the remaining `board.roles` order (downstream first, e.g. `["developer", "reviewer"]` → `["reviewer", "developer"]`) so review/finishing work clears before new tasks pile up.
+   - **Omitted roles or `all` (with optional exclusions such as `except owner` or plain-language equivalents):** treat any invocation that specifies no explicit role list—including bare `/supersonic-worker`, `/supersonic-worker drain`, `/supersonic-worker 10m`, `/supersonic-worker parallel 2`, `/supersonic-worker on Engineering`, or `/supersonic-worker except owner`—as `all`. Validate every excluded role against `board.roles`, remove excluded roles, and reverse the remaining `board.roles` order (downstream first, e.g. `["developer", "reviewer"]` → `["reviewer", "developer"]`) so review/finishing work clears before new tasks pile up.
    - **Explicit role list (e.g. `developer,reviewer`):** validate every requested role against `board.roles` and preserve the user’s stated order.
    - If any requested or excluded role is unknown, or resolution leaves zero claimable roles, stop and report the valid `board.roles` without scheduling or claiming.
 5. Parse optional concurrency (`parallel <N>`, `concurrency=<N>`, or plain language; integer `>= 1`, default `1` / serial). Stop and report invalid values (`< 1` or non-integer) without scheduling or claiming. **Hard workspace-isolation gate (`concurrency > 1`):** require both subagent support and isolated per-subagent workspaces (e.g. git worktree or harness `branch`/`share` workspace mode) whenever `concurrency > 1`. If the harness lacks subagent support or cannot guarantee an isolated workspace per subagent, refuse `concurrency > 1` up front, explain why, and fall back to serial (`1`) rather than letting concurrent subagents collide on one working tree.
 6. For `drain` mode, report the target project, board, resolved ordered role list, and concurrency (plus workspace-isolation mode if `> 1`), then run **One tick** until `active_subagents == 0` and every watched role returns `empty` or `blocked`, then stop and report what was completed or blocked.
 7. For scheduled mode, confirm the harness can wake an agent with this connection and run one coordinator loop without overlapping ticks (preferring stateless/fresh ticks or dropping idle tick turns where supported). Reuse a matching schedule for this connection, project ID, board ID, resolved ordered role list, concurrency and base cadence; a schedule for another project or board is not a duplicate. If scheduling is unavailable, offer a single tick or `drain` mode. If the harness cannot reschedule dynamically to implement backoff, tell the user up front.
-8. Schedule **One tick** below, not setup. Put the verified `project_id`, stable `board_id`, resolved ordered role list (never the raw `all` shorthand, so workflow role removals or renames still trigger reconcile-and-cancel rather than silent retargeting), `concurrency`, base interval, current backoff interval (starting at the base interval) and connection alias in the callback. Save the instruction to look up guidance on pickup/resume, **not** the guidance text. Keep credentials and lease IDs out of the callback. Report the target project and board, resolved ordered role list, concurrency (and workspace-isolation mode if `> 1`), base interval and `max(base, 60m)` backoff cap, whether the harness must stay open and how to cancel this specific schedule.
+8. Schedule **One tick** below, not setup. Put the verified `project_id`, stable `board_id`, resolved ordered role list (never omitted or raw `all` shorthand, so workflow role removals or renames still trigger reconcile-and-cancel rather than silent retargeting), `concurrency`, base interval, current backoff interval (starting at the base interval) and connection alias in the callback. Save the instruction to look up guidance on pickup/resume, **not** the guidance text. Keep credentials and lease IDs out of the callback. Report the target project and board, resolved ordered role list, concurrency (and workspace-isolation mode if `> 1`), base interval and `max(base, 60m)` backoff cap, whether the harness must stay open and how to cancel this specific schedule.
 
 ## One tick
 
