@@ -9,19 +9,19 @@ Teach an MCP-capable agent to work in [Supersonic](https://gosupersonic.sh): tak
 From the project where your agent works:
 
 ```sh
-npx skills add victor36max/supersonic-agent-skills --skill supersonic
+npx skills add supersonic-hq/supersonic-agent-skills --skill supersonic
 ```
 
 For the optional, explicitly invoked project setup interview, also install:
 
 ```sh
-npx skills add victor36max/supersonic-agent-skills --skill supersonic-init
+npx skills add supersonic-hq/supersonic-agent-skills --skill supersonic-init
 ```
 
 For a worker that watches a role queue via real-time MCP Events or on a schedule, install:
 
 ```sh
-npx skills add victor36max/supersonic-agent-skills --skill supersonic-worker
+npx skills add supersonic-hq/supersonic-agent-skills --skill supersonic-worker
 ```
 
 Choose your client and project scope when prompted. For manual installation, copy the entire [skills/supersonic](skills/supersonic) folder (including its references) to your client's skills directory. Reload skills if needed.
