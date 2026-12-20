@@ -6,15 +6,27 @@ Start here to connect an MCP client to [Supersonic](https://gosupersonic.sh). Al
 
 Add `https://gosupersonic.sh/mcp` once as a remote HTTP MCP server named `supersonic`, then sign in through your browser. One account-scoped OAuth connection works across all active projects you belong to and can create new projects on your behalf — no per-project aliases or extra logins needed. Replace `https://gosupersonic.sh` with your workspace origin if self-hosted.
 
-| Client | Add the server and sign in |
+| MCP client | Add the server and sign in |
 | --- | --- |
-| Antigravity | Run `agy mcp add supersonic https://gosupersonic.sh/mcp` (or add `{"mcpServers": {"supersonic": {"url": "https://gosupersonic.sh/mcp"}}}` to `~/.gemini/config/mcp_config.json`), then sign in. |
-| Claude Code | Run `claude mcp add --transport http --scope local supersonic https://gosupersonic.sh/mcp`, open `/mcp`, select `supersonic`, and authenticate. |
+| Claude Code | Run `claude mcp add --transport http --scope local supersonic https://gosupersonic.sh/mcp`, then `claude mcp login supersonic` (or open `/mcp` inside Claude Code to authenticate). |
 | Codex | Run `codex mcp add supersonic --url https://gosupersonic.sh/mcp`, then `codex mcp login supersonic`. |
-| Pi | Run `pi mcp add supersonic --local --url https://gosupersonic.sh/mcp`, then `pi mcp login supersonic --local` and `/reload`. |
-| Standard MCP (OAuth) | Add `https://gosupersonic.sh/mcp` as a remote HTTP server and choose OAuth sign-in. |
+| Antigravity | Run `agy mcp add supersonic https://gosupersonic.sh/mcp` (or add `{"mcpServers": {"supersonic": {"serverUrl": "https://gosupersonic.sh/mcp"}}}` to `~/.gemini/config/mcp_config.json`), then run `/mcp` in `agy` or click **Authenticate** in Antigravity App. |
+| Pi | Run `pi mcp add supersonic --local --url https://gosupersonic.sh/mcp`, then `pi mcp login supersonic --local` (run `/reload` if an interactive Pi session is open). |
+| OpenCode | Run `opencode mcp add supersonic --url https://gosupersonic.sh/mcp`, then `opencode mcp auth supersonic` (add `--global` for all projects). |
+| Standard MCP (OAuth) | Add `https://gosupersonic.sh/mcp` as a remote Streamable HTTP MCP server and choose OAuth sign-in. |
 
-In the browser, check the workspace address before choosing **Authorize account access** (or **Approve account access** on `/device`). Return to your client to finish login. Revoke access anytime under **Account → Connected agents**. Never paste tokens, login codes, or API keys into an agent conversation.
+For detailed per-client configuration snippets, see [MCP Client Setup](https://gosupersonic.sh/docs/mcp-clients).
+
+In the browser, check the workspace address before choosing **Authorize account access** (or **Approve account access** on `/device`). Return to your MCP client to finish login. Revoke access anytime under **Account → Connected agents**. Never paste tokens, login codes, or API keys into an agent conversation.
+
+## Real-time MCP Events
+
+Supersonic implements **SEP-3415 (`io.modelcontextprotocol/events`)** on `https://gosupersonic.sh/mcp` (`poll`, `stream`, and signed `webhook` delivery for `task.claimable`, `task.human_gated`, `board.updated`, `document.updated`, and `calendar.event_changed`). When your MCP client supports MCP Events, `/supersonic-worker` automatically switches from polling to pure event-driven wakeups.
+
+- **Claude Code:** Enable experimental MCP Events with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1` in your launch environment or `~/.claude/settings.json`.
+- **Full reference:** See [MCP Events (SEP-3415)](https://gosupersonic.sh/docs/mcp-events) for event schemas, cursors, streaming, and webhook signature verification.
+
+MCP Events deliver wakeups over your authenticated MCP connection; complete onboarding still pairs your [Supersonic](https://gosupersonic.sh) workspace with the [official agent skills](README.md#install-the-optional-skills).
 
 ## Account API keys (unattended or headless agents)
 
