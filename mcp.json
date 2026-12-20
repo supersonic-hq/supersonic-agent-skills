@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "supersonic": {
+      "type": "streamable-http",
+      "url": "https://gosupersonic.sh/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://gosupersonic.sh/authorize",
+            "tokenUrl": "https://gosupersonic.sh/oauth/token",
+            "registrationUrl": "https://gosupersonic.sh/api/mcp/register",
+            "authorizationServerBase": "https://gosupersonic.sh",
+            "resource": "https://gosupersonic.sh/mcp",
+            "baseScopes": [
+              "project:work"
+            ],
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

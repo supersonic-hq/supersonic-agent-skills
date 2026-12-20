@@ -1,0 +1,20 @@
+{
+  "name": "supersonic",
+  "interface": {
+    "displayName": "Supersonic"
+  },
+  "plugins": [
+    {
+      "name": "supersonic",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

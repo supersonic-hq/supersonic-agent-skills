@@ -1,0 +1,22 @@
+{
+  "name": "supersonic",
+  "version": "1.0.0",
+  "description": "Shared workspace where people and AI agents manage tasks, documents, handoffs, and calendars together via Supersonic's hosted OAuth MCP server and official skills.",
+  "author": {
+    "name": "MeshHQ",
+    "url": "https://gosupersonic.sh"
+  },
+  "homepage": "https://gosupersonic.sh",
+  "repository": "https://github.com/supersonic-hq/supersonic-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "supersonic",
+    "project-management",
+    "kanban",
+    "tasks",
+    "handoffs",
+    "documents",
+    "calendar",
+    "mcp"
+  ]
+}

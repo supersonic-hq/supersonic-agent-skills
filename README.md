@@ -1,10 +1,26 @@
-# Supersonic agent skills
+# Supersonic agent skills & portable plugin
 
 Teach an MCP-capable agent to work in [Supersonic](https://gosupersonic.sh): take a task from a role queue, leave a recoverable handoff, or organize a project without claiming anything.
 
 **Already installed the skill, or just want to try Supersonic?** [Connect your agent and list tasks](CONNECT.md). No skill installation is required for the connection check.
 
-## Install the optional skills
+## Install as a portable remote plugin (MCP + skills)
+
+This repository is also packaged as a portable Agent Plugin (`plugin.json` + `mcp.json` + `skills/`) and Grok plugin (`.grok-plugin/plugin.json` + `.mcp.json` + `skills/`) pointing directly to Supersonic's hosted Streamable HTTP MCP server (`https://gosupersonic.sh/mcp`) with OAuth 2.1.
+
+### Codex desktop app & CLI
+
+Add the Supersonic marketplace and install the plugin from the Plugins Directory:
+
+```sh
+codex plugin marketplace add supersonic-hq/supersonic-agent-skills
+```
+
+### Grok Build & Grok Bot
+
+Install the `supersonic` plugin from the Grok Marketplace or add this repository as a plugin source in Grok Build (`grok`), then sign in via OAuth when prompted.
+
+## Install the standalone skills
 
 From the project where your agent works:
 

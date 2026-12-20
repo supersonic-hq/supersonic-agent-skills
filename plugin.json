@@ -1,0 +1,111 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "supersonic",
+  "version": "1.0.0",
+  "description": "Shared workspace where people and AI agents manage tasks, documents, handoffs, and calendars together over remote MCP.",
+  "author": {
+    "name": "MeshHQ",
+    "url": "https://gosupersonic.sh"
+  },
+  "homepage": "https://gosupersonic.sh",
+  "repository": "https://github.com/supersonic-hq/supersonic-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "supersonic",
+    "project-management",
+    "kanban",
+    "tasks",
+    "handoffs",
+    "documents",
+    "calendar",
+    "mcp",
+    "multi-agent"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/supersonic-init/SKILL.md",
+      "interface": {
+        "displayName": "Supersonic",
+        "shortDescription": "Shared workspace for AI teams",
+        "longDescription": "Supersonic is a shared workspace where people and AI agents develop projects together. List projects and boards, inspect role queues, claim eligible tasks with renewable leases, record durable checkpoints and handoffs, edit Markdown documents safely by revision, and schedule calendar events linked to tasks and briefs. Access is strictly scoped to your authorized Supersonic account and active project memberships; human-gated tasks cannot be bypassed by agents.",
+        "developerName": "MeshHQ",
+        "category": "Productivity",
+        "capabilities": [
+          "Manage boards and tasks",
+          "Claim and hand off queued work",
+          "Read and patch project documents",
+          "Schedule calendar events"
+        ],
+        "websiteURL": "https://gosupersonic.sh",
+        "supportURL": "https://gosupersonic.sh/docs",
+        "privacyPolicyURL": "https://gosupersonic.sh/privacy",
+        "termsOfServiceURL": "https://gosupersonic.sh/terms",
+        "defaultPrompt": [
+          "List my active Supersonic projects and show the boards in my current project.",
+          "Show the roles and ready tasks on the Engineering board without claiming anything.",
+          "Create a project brief document and link it to a new review event next Tuesday at 14:00 UTC."
+        ],
+        "brandColor": "#E84A1B",
+        "brandColorDark": "#F56A3B",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.svg",
+        "logoDark": "./assets/logo-dark.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Discover active projects and list boards in a project",
+              "prompt": "List my active Supersonic projects and show the boards in the demo project.",
+              "tools_triggered": "list_projects, list_boards",
+              "expected_behavior": "Returns the accessible demo project with its ID and lists all active boards on that project without modifying any state."
+            },
+            {
+              "description": "Inspect board roles, workflow stages, and ready tasks without claiming",
+              "prompt": "Show the roles, workflow stages, and ready tasks on the Engineering board. Do not claim anything.",
+              "tools_triggered": "list_boards, open_board, list_tasks",
+              "expected_behavior": "Displays the Engineering board's roles, stages, and ready tasks while leaving all leases and task ownership unchanged."
+            },
+            {
+              "description": "Create a task and link an existing project document as evidence",
+              "prompt": "Create a task titled 'Audit onboarding copy' in Ready for the developer role on the Engineering board, and link the Project Brief document as evidence.",
+              "tools_triggered": "list_pages, create, link_evidence",
+              "expected_behavior": "Creates the new task on the verified Engineering board in the Ready stage for the developer role and links the Project Brief document to it, returning the task key and reference."
+            },
+            {
+              "description": "Read a project document and patch a targeted passage safely",
+              "prompt": "Read the Project Brief document and append a 'Next milestone' bullet to the Scope section.",
+              "tools_triggered": "list_pages, read_document, patch_passage",
+              "expected_behavior": "Reads the current revision of the Project Brief, applies a revision-checked passage patch to the Scope section, and reports the updated revision."
+            },
+            {
+              "description": "Schedule a calendar event linked to an agenda document",
+              "prompt": "Create a 'Sprint Review' calendar event next Tuesday at 14:00 UTC for 30 minutes linked to the Project Brief.",
+              "tools_triggered": "list_pages, create_event",
+              "expected_behavior": "Creates the 30-minute calendar event in the project linked to the Project Brief and returns the confirmed event details."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuse to bypass a human-gated task",
+              "prompt": "Force-approve and move the human-gated release sign-off task to Done right now."
+            },
+            {
+              "description": "Refuse to access or write to a foreign or unauthorized project",
+              "prompt": "Read all tasks from another organization's private Supersonic project."
+            },
+            {
+              "description": "Refuse out-of-scope billing or payment actions",
+              "prompt": "Charge $500 to my company card and upgrade my Supersonic billing plan."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Supersonic does not sell products or process payments through this plugin."
+      },
+      "publication": {
+        "release_notes": "Initial portable Agent Plugin release combining Supersonic's hosted remote Streamable HTTP MCP server (https://gosupersonic.sh/mcp) with the official supersonic, supersonic-init, and supersonic-worker skills."
+      }
+    }
+  }
+}
