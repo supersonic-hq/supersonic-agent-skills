@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "supersonic": {
+      "type": "http",
+      "url": "https://gosupersonic.sh/mcp"
+    }
+  }
+}
