@@ -34,4 +34,6 @@ Before queue work, call `list_boards({project_id})` and resolve the requested bo
 
 **Keep changing implementation progress in tasks.** Record current execution status in task checkpoints. Documents hold durable specifications, decisions and rationale, and link to tasks for progress rather than maintaining duplicate status summaries. Useful dated outcomes may remain as lasting knowledge; distinguish a recorded merge from a verified deployment. Follow board guidance for task-local discovery proposals.
 
+**Format tasks, checkpoints, and Documents as native Markdown.** Write prose and Markdown directly, use horizontal dividers (`---`) to separate embedded content from surrounding notes, and reserve fenced code blocks strictly for real code, commands, or structured data (see [Workspace management](references/workspace.md)).
+
 **Report the outcome.** Distinguish saved changes from suggestions. Give the user a reference to the result and name anything still blocked. If the server lacks a capability, explain the limitation rather than implying the action succeeded.
