@@ -57,19 +57,19 @@
             {
               "description": "Discover active projects and list boards in a project",
               "prompt": "List my active Supersonic projects and show the boards in the demo project.",
-              "tools_triggered": "list_projects, list_boards",
+              "tools_triggered": "list_projects, get_project_context",
               "expected_behavior": "Returns the accessible demo project with its ID and lists all active boards on that project without modifying any state."
             },
             {
               "description": "Inspect board roles, workflow stages, and ready tasks without claiming",
               "prompt": "Show the roles, workflow stages, and ready tasks on the Engineering board. Do not claim anything.",
-              "tools_triggered": "list_boards, open_board, list_tasks",
+              "tools_triggered": "get_project_context, open_board, list_tasks",
               "expected_behavior": "Displays the Engineering board's roles, stages, and ready tasks while leaving all leases and task ownership unchanged."
             },
             {
               "description": "Create a task and link an existing project document as evidence",
               "prompt": "Create a task titled 'Audit onboarding copy' in Ready for the developer role on the Engineering board, and link the Project Brief document as evidence.",
-              "tools_triggered": "list_pages, create, link_evidence",
+              "tools_triggered": "list_pages, create_tasks",
               "expected_behavior": "Creates the new task on the verified Engineering board in the Ready stage for the developer role and links the Project Brief document to it, returning the task key and reference."
             },
             {
@@ -81,7 +81,7 @@
             {
               "description": "Schedule a calendar event linked to an agenda document",
               "prompt": "Create a 'Sprint Review' calendar event next Tuesday at 14:00 UTC for 30 minutes linked to the Project Brief.",
-              "tools_triggered": "list_pages, create_event",
+              "tools_triggered": "list_pages, manage_events",
               "expected_behavior": "Creates the 30-minute calendar event in the project linked to the Project Brief and returns the confirmed event details."
             }
           ],
