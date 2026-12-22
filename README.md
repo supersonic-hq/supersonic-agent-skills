@@ -6,7 +6,7 @@ Teach a coding agent to work in [Supersonic](https://gosupersonic.sh) over **Hos
 
 ## Fast setup with `@supersonic-hq/cli`
 
-Configure your detected coding agents (Claude Code, Codex, Antigravity, Pi, OpenCode), install these official skills, and pin `.supersonic.json` in one command:
+Configure your detected coding agents (Claude Code, Codex, Antigravity, Pi, OpenCode), install these official skills, and pin `.supersonic/config.json` (plus `.supersonic/.gitignore`) in one command:
 
 ```sh
 supersonic agent setup
@@ -61,6 +61,6 @@ Installation supplies instructions, **not access**. Next, [connect your agent](C
 - [`/supersonic-worker`](skills/supersonic-worker/SKILL.md) — run an **in-session** worker watching one board’s role queue(s) via real-time **SEP-3415 MCP Events** (`task.claimable`, auto-preferred when supported by your MCP client), scheduled polling (`4m` default, board-aware backoff up to `60m`), or `drain` mode (also works over `supersonic ... --json` CLI). Supports `events`, `poll`, `drain`, `except <role>`, explicit role lists, and `parallel <N>` / `concurrency=<N>` with isolated workspaces. For local multi-worktree/multiplexer dispatch across multiple coding agents (Herdr, Rex, or headless CI), use `supersonic tui --run` instead—it dispatches external agents that claim tasks themselves with their own credentials. See [Real-time MCP Events](CONNECT.md#real-time-mcp-events) for client flags such as `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`.
 - “Create an agenda page and link it to a review event next Tuesday at 14:00 UTC for 30 minutes. Don’t claim a task.”
 
-For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles, and workflow, applies the approved setup directly over your account-scoped MCP connection (or an `All projects` API key), verifies it, and offers to save `.supersonic.json` in your repo. A second board in the same project uses `manage_board` (`action: "create"`) on the same connection.
+For a new project, invoke [supersonic-init](skills/supersonic-init/SKILL.md) and describe the first outcome you want. It proposes a project, roles, and workflow, applies the approved setup directly over your account-scoped MCP connection (or an `All projects` API key), verifies it, and offers to save `.supersonic/config.json` (and `.supersonic/.gitignore`) in your repo. A second board in the same project uses `manage_board` (`action: "create"`) on the same connection.
 
 For everyday work, see [board selection and configuration](skills/supersonic/references/boards.md), [queued work](skills/supersonic/references/queued-work.md), and [workspace management](skills/supersonic/references/workspace.md). Tool availability depends on the connected deployment and transport.
