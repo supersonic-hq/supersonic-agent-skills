@@ -36,7 +36,7 @@ Prefer direct **Remote Streamable HTTP** (`https://gosupersonic.sh/mcp`) as your
 | OpenCode | Run `opencode mcp add supersonic --url https://gosupersonic.sh/mcp`, then `opencode mcp auth supersonic` (add `--global` for all projects). **Token-lean CLI + Skills alternative:** `supersonic login` and `supersonic agent setup opencode --cli-only`. |
 | Standard MCP (OAuth) | Add `https://gosupersonic.sh/mcp` as a remote Streamable HTTP MCP server and choose OAuth sign-in. |
 
-For detailed per-client configuration snippets, see [MCP Client Setup](https://gosupersonic.sh/docs/mcp-clients).
+For detailed per-client configuration snippets, see the Coding Agents guides: [Claude Code](https://gosupersonic.sh/docs/claude-code), [Codex](https://gosupersonic.sh/docs/codex), [Antigravity](https://gosupersonic.sh/docs/antigravity), [Pi](https://gosupersonic.sh/docs/pi), [OpenCode](https://gosupersonic.sh/docs/opencode), and [Standard MCP (OAuth)](https://gosupersonic.sh/docs/standard-mcp).
 
 In the browser, check the workspace address before choosing **Authorize account access** (or **Approve account access** on `/device`). Return to your MCP client to finish login. Revoke access anytime under **Account → Connected agents**. Never paste tokens, login codes, or API keys into an agent conversation.
 
