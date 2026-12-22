@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "supersonic",
+  "displayName": "Supersonic",
+  "version": "1.0.0",
+  "description": "Shared workspace where people and AI agents manage tasks, documents, handoffs, and calendars together over remote MCP.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "List my active Supersonic projects and show the boards in my current project.",
+    "Show the roles and ready tasks on the Engineering board without claiming anything.",
+    "Create a project brief document and link it to a new review event next Tuesday at 14:00 UTC."
+  ],
+  "author": {
+    "name": "MeshHQ",
+    "url": "https://gosupersonic.sh"
+  },
+  "homepage": "https://gosupersonic.sh/docs/antigravity",
+  "repository": "https://github.com/supersonic-hq/supersonic-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "supersonic",
+    "project-management",
+    "kanban",
+    "tasks",
+    "handoffs",
+    "documents",
+    "calendar",
+    "mcp",
+    "multi-agent"
+  ]
+}
