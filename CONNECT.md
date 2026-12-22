@@ -4,7 +4,7 @@ Start here to connect a coding agent to [Supersonic](https://gosupersonic.sh). A
 
 ## Fast setup with `supersonic agent setup` (recommended)
 
-The [`@supersonic-hq/cli`](https://github.com/supersonic-hq/supersonic-cli) bootstrapper detects installed official coding agents, configures native Remote Streamable HTTP MCP (`https://gosupersonic.sh/mcp`)—or **CLI + Skills mode** (default for Pi; opt-in via `--cli-only` for OpenCode and Claude Code)—installs the official agent skills (`supersonic-hq/supersonic-agent-skills`), and writes or validates `.supersonic.json`:
+The [`@supersonic-hq/cli`](https://github.com/supersonic-hq/supersonic-cli) bootstrapper detects installed official coding agents, configures native Remote Streamable HTTP MCP (`https://gosupersonic.sh/mcp`)—or **CLI + Skills mode** (default for Pi; opt-in via `--cli-only` for OpenCode and Claude Code)—installs the official agent skills (`supersonic-hq/supersonic-agent-skills`), and writes or validates `.supersonic/config.json` (along with `.supersonic/.gitignore`):
 
 ```sh
 # Preview planned changes for detected clients
@@ -17,7 +17,7 @@ supersonic agent setup
 supersonic agent setup opencode --cli-only
 supersonic agent setup claude-code --cli-only
 
-# Pin project and board in .supersonic.json during setup
+# Pin project and board in .supersonic/config.json (+ .supersonic/.gitignore) during setup
 supersonic agent setup --project <project-uuid> --board <board-uuid>
 ```
 
@@ -50,7 +50,7 @@ When running without an always-on MCP server, authenticate the CLI once and use 
 
 ```sh
 supersonic login                        # OAuth loopback on desktop; auto-device over SSH/headless
-supersonic status                       # Check auth, .supersonic.json, and detected clients
+supersonic status                       # Check auth, .supersonic/config.json, and detected clients
 supersonic projects list --json
 supersonic boards list --project <id> --json
 supersonic tasks list --project <id> --board <id> --claimable --json
@@ -76,9 +76,9 @@ For CI jobs, scheduled workers, or headless hosts where browser OAuth isn’t pr
 - Send it as `Authorization: Bearer <key>` to `https://gosupersonic.sh/mcp` (or `https://gosupersonic.sh/mcp/readonly`), or authenticate the CLI via `supersonic login --api-key-stdin` (API keys authenticate MCP and Public REST API v1 only, never browser sign-in).
 - Update checked projects anytime without rotating the secret, or rotate/revoke the key from **Account → API keys** to stop access immediately.
 
-## Pin a repository with `.supersonic.json`
+## Pin a repository with `.supersonic/config.json`
 
-Because one connection can reach multiple projects, you can add an optional, non-secret `.supersonic.json` file to a repository root so agents working there target the right project (and optionally default board) automatically:
+Because one connection can reach multiple projects, add a committed, non-secret `.supersonic/config.json` file to a repository root so both MCP agents and the `supersonic` CLI/TUI target the right project (and optionally default board) automatically:
 
 ```json
 {
@@ -87,7 +87,15 @@ Because one connection can reach multiple projects, you can add an optional, non
 }
 ```
 
-`board_id` is optional. Store only IDs in `.supersonic.json` — never credentials or tokens. You can generate it via `supersonic agent setup --project <project-uuid> --board <board-uuid>` or copy a ready-made snippet from **Connect an agent** (`/projects/<project-id>/connect`) in the web app.
+Pair it with a committed `.supersonic/.gitignore` so machine-local overrides and runtime state stay untracked:
+
+```gitignore
+config.local.json
+runs/
+worktrees/
+```
+
+`board_id` is optional (shared team defaults such as `default_agent`, `custom_templates`, `worktree_bootstrap`, `server_url`, and `runner` can also live in `.supersonic/config.json`, while machine-local runner/agent overrides belong in gitignored `.supersonic/config.local.json`). Never store credentials or tokens in `.supersonic/` — CLI auth lives exclusively in `~/.config/supersonic/credentials.json` (`0600`, keyed by `server_url`). Generate both `.supersonic/config.json` and `.supersonic/.gitignore` via `supersonic agent setup --project <project-uuid> --board <board-uuid>` or copy the snippet from **Connect an agent** (`/projects/<project-id>/connect`) in the web app.
 
 ## Connecting over SSH
 
