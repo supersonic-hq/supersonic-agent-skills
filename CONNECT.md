@@ -46,17 +46,17 @@ For inspection, auditing, or read-only agent sessions, connect to `https://gosup
 
 ## CLI `--json` transport (Pi, token-lean OpenCode/Claude Code, CI)
 
-When running without an always-on MCP server, authenticate the CLI once and use scriptable `--json` CRUD commands backed by Supersonic’s Public REST API v1:
+When running without an always-on MCP server, authenticate the CLI once and use scriptable `--json` commands backed by Supersonic’s stateless `/mcp` endpoint with full 1:1 MCP parity (covering `projects`, `members`, `boards`, `tasks`, `docs`, `search`, `backlinks`, `events`, `recurring`, and `attachments`, plus `--readonly` for read-only sessions):
 
 ```sh
 supersonic login                        # OAuth loopback on desktop; auto-device over SSH/headless
-supersonic status                       # Check auth, .supersonic/config.json, and detected clients
+supersonic status --json                # Check auth, .supersonic/config.json, and detected clients
 supersonic projects list --json
 supersonic boards list --project <id> --json
 supersonic tasks list --project <id> --board <id> --claimable --json
 ```
 
-All official skills work identically over Hosted Remote MCP or `supersonic ... --json` CLI commands.
+All official skills (`supersonic`, `supersonic-init`, and `supersonic-worker`) work identically over Hosted Remote MCP or `supersonic ... --json` CLI commands. See [CLI reference](skills/supersonic/references/cli.md) for the complete command catalog, flags, and TTY guardrails.
 
 ## Real-time MCP Events
 
