@@ -33,6 +33,7 @@ All CRUD commands route through stateless `/mcp` with full 1:1 MCP parity and en
 - `supersonic projects create --name <name> [--workflow <json|@file|->] [--json]` — create a project and default board (`create_project`).
 - `supersonic projects context [--project <id>] [--json] [--readonly]` — read boards, active members, leases, recent docs, and activity (`get_project_context`).
 - `supersonic members list [--project <id>] [--json] [--readonly]` — list active project members (`account_id`, `@handle`) for human routing (`get_project_context` projection).
+- MCP-only (no CLI subcommand yet): `rename_project` — rename a project (owners only; use Hosted Remote MCP or web Project settings).
 
 ## Boards
 
