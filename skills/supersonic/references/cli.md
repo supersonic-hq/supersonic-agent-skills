@@ -22,10 +22,10 @@ All CRUD commands route through stateless `/mcp` with full 1:1 MCP parity and en
 - **Strict parser & input rules:**
   - Unknown flags fail fast with `unknown_flag`.
   - JSON flags (`--workflow`, `--role-guidance`, `--stage-replacements`, `--role-replacements`, `--input`) and long text flags (`--description`, `--message`/`--checkpoint`, `--replacement`) accept inline values, `@<path>` (read UTF-8 file), or `-` (read stdin). Use `-` at most once per command (`duplicate_stdin` otherwise).
-  - Repeatable flags may be specified multiple times: `--prerequisite-id`, `--add-prerequisite-id`, `--remove-prerequisite-id`, `--confirmed`, `--task-id`, `--day-of-week`.
+  - Repeatable flags may be specified multiple times: `--prerequisite-id`, `--add-prerequisite-id`, `--remove-prerequisite-id`, `--confirmed`, `--task-id`, `--day-of-week`, `--role` (on `workers heartbeat`, also comma-separated).
   - Nullable flags accept `null` (or `none`) to clear values (e.g., `--due-date null`, `--before-id null`, `--evidence-id null`, `--day-of-month null`, `--due-offset-days null`, `--role null`, `--assignee-account-id null`, `--parent-id root|null`).
   - **Strict `--run-id` on lease continuations:** `tasks renew`, `tasks checkpoint`, and `tasks handoff` require `--run-id <id>` (or `SUPERSONIC_RUN_ID`) matching the claiming run; omitting both fails with `missing_run_id` rather than fabricating a UUID.
-- **Common error codes:** `not_authenticated`, `unknown_flag`, `unknown_subcommand`, `missing_flag_value`, `invalid_json`, `invalid_integer`, `invalid_boolean`, `invalid_enum_value`, `duplicate_stdin`, `file_read_error`, `missing_run_id`, `readonly_mode`, `task_locked`, `task_blocked`, `human_gated`, `stale_workflow`, `workflow_in_use`, `mcp_rpc_error`.
+- **Common error codes:** `not_authenticated`, `unknown_flag`, `unknown_subcommand`, `missing_flag_value`, `invalid_json`, `invalid_integer`, `invalid_boolean`, `invalid_enum_value`, `duplicate_stdin`, `file_read_error`, `missing_run_id`, `missing_worker_id`, `missing_roles`, `missing_poll_interval`, `invalid_poll_interval`, `readonly_mode`, `task_locked`, `task_blocked`, `human_gated`, `stale_workflow`, `workflow_in_use`, `mcp_rpc_error`.
 
 ## Projects and members
 
@@ -63,6 +63,14 @@ All CRUD commands route through stateless `/mcp` with full 1:1 MCP parity and en
   - `supersonic tasks checkpoint <task-id> --lease-id <uuid> --message <text|@file|-> --run-id <id> [--project <id>] [--board <id|key>] [--json]` — save progress (`checkpoint`; alias `--checkpoint`; strict `--run-id` / `SUPERSONIC_RUN_ID`).
   - `supersonic tasks handoff <task-id> --lease-id <uuid> --stage <stage> [--message <text|@file|->] [--role <role|null>] [--assignee <@handle|human|role>] [--assignee-kind <role|human>] [--assignee-account-id <uuid|null>] --run-id <id> [--project <id>] [--board <id|key>] [--json]` — save final checkpoint, route task, and release lease (`handoff`; strict `--run-id` / `SUPERSONIC_RUN_ID`).
   - `supersonic tasks archive <task-id> [--run-id <id>] [--project <id>] [--board <id|key>] [--json]` — archive unleased, non-human-assigned task with no unfinished dependents (`archive_task`).
+
+## Role listeners (workers)
+
+Standing role-listener presence (`supersonic workers heartbeat|stop|list --json`) advertises TTL-bounded (`30..4200` seconds) role coverage on an active board for standing workers (`poll` / `events` `/supersonic-worker` sessions or `supersonic tui --run`). Skip listener registration in one-shot `drain` mode and never register under `--readonly`.
+
+- `supersonic workers heartbeat --worker-id <id> --role <role> [...] [--source <tui|skill|stream>] [--mode <live|poll>] [--poll-interval-seconds <N|null>] [--ttl-seconds <N>] [--project <id>] [--board <id|key>] [--json]` — register or refresh standing role-listener presence (`worker_heartbeat` `action: "heartbeat"`; `--role` is repeatable or comma-separated, alias `--roles`; `--source` defaults to `skill`; `--mode` defaults to `live`; `--poll-interval-seconds` / alias `--poll-interval` is `1..4200` and required when `--mode poll`; `--ttl-seconds` / alias `--ttl` is `30..4200`, default `120`; steady-state renewals are silent; rejected under `--readonly`).
+- `supersonic workers stop [worker-id] [--worker-id <id>] [--project <id>] [--board <id|key>] [--json]` — deregister a standing role listener cleanly (`worker_heartbeat` `action: "stop"`; idempotent; rejected under `--readonly`).
+- `supersonic workers list [--project <id>] [--board <id|key>] [--json] [--readonly]` — list active non-expired role listeners (`role_counts`, `listeners`, live owner `@handle`, source, mode, and expiry) for a board via REST API v1 (`GET /api/v1/projects/:project_id/boards/:board_id/listeners`).
 
 ## Documents, search, and backlinks
 
