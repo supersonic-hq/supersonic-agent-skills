@@ -10,7 +10,7 @@ Load this reference when operating over `supersonic ... --json` CLI commands ins
 
 ## Global flags, input rules, and structured errors
 
-Most CRUD commands route through stateless `/mcp` (with REST API v1 used for `boards list --include-archived` and `workers list`; `rename_project` is currently MCP-only) and enforce the exact same membership, human-gate, and lease invariants.
+Most CRUD commands route through stateless `/mcp` (with REST API v1 used for `boards list --include-archived` and `workers list`) and enforce the exact same membership, human-gate, and lease invariants.
 
 - **Always pass `--json`** in agent sessions: guarantees strictly non-interactive execution with JSON output on stdout and structured JSON errors (`{"error": {"code", "message", "status"?, "details"?}}`) on stderr with exit code `1`.
 - **Common flags:**
@@ -31,9 +31,9 @@ Most CRUD commands route through stateless `/mcp` (with REST API v1 used for `bo
 
 - `supersonic projects list [--json] [--readonly]` — list active accessible projects (`list_projects`).
 - `supersonic projects create --name <name> [--workflow <json|@file|->] [--json]` — create a project and default board (`create_project`).
+- `supersonic projects rename --name <name> [--project <id>] [--json]` — rename an active project (`rename_project`, owners only).
 - `supersonic projects context [--project <id>] [--json] [--readonly]` — read boards, active members, leases, recent docs, and activity (`get_project_context`).
 - `supersonic members list [--project <id>] [--json] [--readonly]` — list active project members (`account_id`, `@handle`) for human routing (`get_project_context` projection).
-- MCP-only (no CLI subcommand yet): `rename_project` — rename a project (owners only; use Hosted Remote MCP or web Project settings).
 
 ## Boards
 
@@ -51,7 +51,7 @@ Most CRUD commands route through stateless `/mcp` (with REST API v1 used for `bo
 - `supersonic tasks create` — create one task via flags or 1–50 tasks atomically via `--input <json|@file|->` (`create_tasks`):
   - Single-task flags: `--title <text> --stage <stage> [--description <text|@file|->] [--role <role|null>] [--assignee <@handle|human|role>] [--assignee-kind <role|human>] [--assignee-account-id <uuid|null>] [--due-date <YYYY-MM-DD|null>] [--evidence-id <uuid|null>] [--prerequisite-id <uuid> ...] [--run-id <id>]`.
   - Batch input: `--input <json|@file|->` accepting a task array or `{"tasks": [...]}`.
-- `supersonic tasks update <task-id>` — atomic update on an unleased, non-human-assigned task (`update_task`):
+- `supersonic tasks update <task-id>` — atomic update on an unleased task (`update_task`; human-assigned tasks reject stage, routing, and `due_date` edits):
   - `[--title <text>] [--description <text|@file|->] [--stage <stage>] [--role <role|null>] [--assignee <@handle|human|role>] [--assignee-kind <role|human>] [--assignee-account-id <uuid|null>] [--due-date <YYYY-MM-DD|null>] [--evidence-id <uuid>] [--before-id <uuid|null>] [--add-prerequisite-id <uuid> ...] [--remove-prerequisite-id <uuid> ...] [--run-id <id>]`.
 - Convenience aliases (each routes through atomic `update_task`):
   - `supersonic tasks depend <task-id> --prerequisite-id <uuid> [...] [--run-id <id>]` (alias `--add-prerequisite-id`).
@@ -88,16 +88,16 @@ Standing role-listener presence (`supersonic workers heartbeat|stop|list --json`
 
 ## Calendar events, recurring tasks, and attachments
 
-- **Calendar events (`manage_events`):**
-  - `supersonic events list [--cursor <cur>] [--project <id>] [--json] [--readonly]`
-  - `supersonic events create --title <title> --starts-at <ISO8601> --ends-at <ISO8601> [--document-id <uuid|null>] [--task-id <uuid> ...] [--project <id>] [--json]`
-  - `supersonic events update <event-id> [--title <title>] [--starts-at <ISO8601>] [--ends-at <ISO8601>] [--document-id <uuid|null>] [--clear-document] [--task-id <uuid> ...] [--clear-tasks] [--project <id>] [--json]` — preserves unspecified linked docs/tasks; pass `--clear-document` or `--clear-tasks` to unlink explicitly.
-  - `supersonic events delete <event-id> [--project <id>] [--json]`
-- **Recurring task schedules (`manage_recurring_tasks`, UTC times):**
-  - `supersonic recurring list [--cursor <cur>] [--project <id>] [--board <id|key>] [--json] [--readonly]`
-  - `supersonic recurring create --title <text> --stage <stage> --cadence <daily|weekly|monthly> --time-of-day <HH:MM> [--description <text>] [--interval <N>] [--day-of-week <1..7> ...] [--day-of-month <1..31|null>] [--due-offset-days <N|null>] [--evidence-id <uuid|null>] [--paused [true|false]] [--role <role|null>] [--assignee <@handle|human|role>] [--assignee-kind <role|human>] [--assignee-account-id <uuid|null>] [--project <id>] [--board <id|key>] [--json]`
-  - `supersonic recurring update <recurring-id> [--title ...] [--description ...] [--stage ...] [--cadence ...] [--time-of-day ...] [--interval <N>] [--day-of-week <1..7> ...] [--day-of-month <1..31|null>] [--due-offset-days <N|null>] [--evidence-id <uuid|null>] [--paused [true|false]] [--role <role|null>] [--assignee ...] [--assignee-kind ...] [--assignee-account-id <uuid|null>] [--project <id>] [--board <id|key>] [--json]`
-  - `supersonic recurring delete <recurring-id> [--project <id>] [--board <id|key>] [--json]`
+- **Calendar events (`list_events`, `manage_events`):**
+  - `supersonic events list [--cursor <cur>] [--project <id>] [--json] [--readonly]` — list project calendar events (`list_events`).
+  - `supersonic events create --title <title> --starts-at <ISO8601> --ends-at <ISO8601> [--document-id <uuid|null>] [--task-id <uuid> ...] [--project <id>] [--json]` — create an event (`manage_events` `action: "create"`).
+  - `supersonic events update <event-id> [--title <title>] [--starts-at <ISO8601>] [--ends-at <ISO8601>] [--document-id <uuid|null>] [--clear-document] [--task-id <uuid> ...] [--clear-tasks] [--project <id>] [--json]` — update an event (`manage_events` `action: "update"`); preserves unspecified linked docs/tasks; pass `--clear-document` or `--clear-tasks` to unlink explicitly.
+  - `supersonic events delete <event-id> [--project <id>] [--json]` — delete an event (`manage_events` `action: "delete"`).
+- **Recurring task schedules (`list_recurring_tasks`, `manage_recurring_tasks`, UTC times):**
+  - `supersonic recurring list [--cursor <cur>] [--project <id>] [--board <id|key>] [--json] [--readonly]` — list board recurring schedules (`list_recurring_tasks`).
+  - `supersonic recurring create --title <text> --stage <stage> --cadence <daily|weekly|monthly> --time-of-day <HH:MM> [--description <text>] [--interval <N>] [--day-of-week <1..7> ...] [--day-of-month <1..31|null>] [--due-offset-days <N|null>] [--evidence-id <uuid|null>] [--paused [true|false]] [--role <role|null>] [--assignee <@handle|human|role>] [--assignee-kind <role|human>] [--assignee-account-id <uuid|null>] [--project <id>] [--board <id|key>] [--json]` — create a schedule (`manage_recurring_tasks` `action: "create"`).
+  - `supersonic recurring update <recurring-id> [--title ...] [--description ...] [--stage ...] [--cadence ...] [--time-of-day ...] [--interval <N>] [--day-of-week <1..7> ...] [--day-of-month <1..31|null>] [--due-offset-days <N|null>] [--evidence-id <uuid|null>] [--paused [true|false]] [--role <role|null>] [--assignee ...] [--assignee-kind ...] [--assignee-account-id <uuid|null>] [--project <id>] [--board <id|key>] [--json]` — update a schedule (`manage_recurring_tasks` `action: "update"`).
+  - `supersonic recurring delete <recurring-id> [--project <id>] [--board <id|key>] [--json]` — delete a schedule (`manage_recurring_tasks` `action: "delete"`).
 - **Attachments (`read_attachment`, `upload_attachment`):**
   - `supersonic attachments read <attachment-id> [--out <path>] [--project <id>] [--json] [--readonly]` — read metadata and short-lived download URL, or download bytes to `--out`.
   - `supersonic attachments upload [file] [--content-type <mime>] [--filename <name>] [--mode <presign|inline|complete>] [--attachment-id <uuid>] [--project <id>] [--json]` — default `presign` runs `presign` → unauthenticated storage `PUT` (stripping `Authorization`) → `complete` and returns embeddable `markdown`; `inline` uploads base64 `<= 2 MB`.
