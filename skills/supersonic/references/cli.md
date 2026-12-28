@@ -10,7 +10,7 @@ Load this reference when operating over `supersonic ... --json` CLI commands ins
 
 ## Global flags, input rules, and structured errors
 
-All CRUD commands route through stateless `/mcp` with full 1:1 MCP parity and enforce the exact same membership, human-gate, and lease invariants.
+Most CRUD commands route through stateless `/mcp` (with REST API v1 used for `boards list --include-archived` and `workers list`; `rename_project` is currently MCP-only) and enforce the exact same membership, human-gate, and lease invariants.
 
 - **Always pass `--json`** in agent sessions: guarantees strictly non-interactive execution with JSON output on stdout and structured JSON errors (`{"error": {"code", "message", "status"?, "details"?}}`) on stderr with exit code `1`.
 - **Common flags:**
@@ -23,7 +23,7 @@ All CRUD commands route through stateless `/mcp` with full 1:1 MCP parity and en
   - Unknown flags fail fast with `unknown_flag`.
   - JSON flags (`--workflow`, `--role-guidance`, `--stage-replacements`, `--role-replacements`, `--input`) and long text flags (`--description`, `--message`/`--checkpoint`, `--replacement`) accept inline values, `@<path>` (read UTF-8 file), or `-` (read stdin). Use `-` at most once per command (`duplicate_stdin` otherwise).
   - Repeatable flags may be specified multiple times: `--prerequisite-id`, `--add-prerequisite-id`, `--remove-prerequisite-id`, `--confirmed`, `--task-id`, `--day-of-week`, `--role` (on `workers heartbeat`, also comma-separated).
-  - Nullable flags accept `null` (or `none`) to clear values (e.g., `--due-date null`, `--before-id null`, `--evidence-id null`, `--day-of-month null`, `--due-offset-days null`, `--role null`, `--assignee-account-id null`, `--parent-id root|null`).
+  - Nullable flags accept `null` (or `none`) to clear values (e.g., `--due-date null`, `--before-id null`, `--evidence-id null` on `tasks create` / `recurring create|update`—not `tasks update`, `--day-of-month null`, `--due-offset-days null`, `--role null`, `--assignee-account-id null`, `--parent-id root|null`).
   - **Strict `--run-id` on lease continuations:** `tasks renew`, `tasks checkpoint`, and `tasks handoff` require `--run-id <id>` (or `SUPERSONIC_RUN_ID`) matching the claiming run; omitting both fails with `missing_run_id` rather than fabricating a UUID.
 - **Common error codes:** `not_authenticated`, `unknown_flag`, `unknown_subcommand`, `missing_flag_value`, `invalid_json`, `invalid_integer`, `invalid_boolean`, `invalid_enum_value`, `duplicate_stdin`, `file_read_error`, `missing_run_id`, `missing_worker_id`, `missing_roles`, `missing_poll_interval`, `invalid_poll_interval`, `readonly_mode`, `task_locked`, `task_blocked`, `human_gated`, `stale_workflow`, `workflow_in_use`, `mcp_rpc_error`.
 
@@ -61,7 +61,7 @@ All CRUD commands route through stateless `/mcp` with full 1:1 MCP parity and en
   - `supersonic tasks claim [task-id] [--role <role>] [--run-id <id>] [--project <id>] [--board <id|key>] [--json]` — claim specific task by ID or next eligible task for `--role` (`claim`).
   - `supersonic tasks renew <task-id> --lease-id <uuid> --run-id <id> [--project <id>] [--board <id|key>] [--json]` — extend active lease (`renew`; strict `--run-id` / `SUPERSONIC_RUN_ID`).
   - `supersonic tasks checkpoint <task-id> --lease-id <uuid> --message <text|@file|-> --run-id <id> [--project <id>] [--board <id|key>] [--json]` — save progress (`checkpoint`; alias `--checkpoint`; strict `--run-id` / `SUPERSONIC_RUN_ID`).
-  - `supersonic tasks handoff <task-id> --lease-id <uuid> --stage <stage> [--message <text|@file|->] [--role <role|null>] [--assignee <@handle|human|role>] [--assignee-kind <role|human>] [--assignee-account-id <uuid|null>] --run-id <id> [--project <id>] [--board <id|key>] [--json]` — save final checkpoint, route task, and release lease (`handoff`; strict `--run-id` / `SUPERSONIC_RUN_ID`).
+  - `supersonic tasks handoff <task-id> --lease-id <uuid> --stage <stage> --message <text|@file|-> [--role <role|null>] [--assignee <@handle|human|role>] [--assignee-kind <role|human>] [--assignee-account-id <uuid|null>] --run-id <id> [--project <id>] [--board <id|key>] [--json]` — save final checkpoint (required; alias `--checkpoint`), route task, and release lease (`handoff`; strict `--run-id` / `SUPERSONIC_RUN_ID`).
   - `supersonic tasks archive <task-id> [--run-id <id>] [--project <id>] [--board <id|key>] [--json]` — archive unleased, non-human-assigned task with no unfinished dependents (`archive_task`).
 
 ## Role listeners (workers)
