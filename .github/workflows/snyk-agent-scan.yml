@@ -1,0 +1,177 @@
+name: Snyk Agent Scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snyk-agent-scan-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  snyk-agent-scan:
+    name: Snyk Agent Scan (skills)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check SNYK_TOKEN availability
+        id: auth
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -n "${SNYK_TOKEN:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping Snyk Agent Scan: SNYK_TOKEN secret is unavailable (e.g. fork PR)." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Checkout repository
+        if: steps.auth.outputs.available == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        if: steps.auth.outputs.available == 'true'
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Run Snyk Agent Scan
+        if: steps.auth.outputs.available == 'true'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          set -euo pipefail
+          uvx snyk-agent-scan@latest version
+          uvx snyk-agent-scan@latest scan --skills --json \
+            skills/supersonic \
+            skills/supersonic-init \
+            skills/supersonic-worker \
+            > snyk-scan.json
+
+      - name: Evaluate scan findings (fail on HIGH / CRITICAL)
+        if: steps.auth.outputs.available == 'true'
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          EXPECTED_SKILLS = {"supersonic", "supersonic-init", "supersonic-worker"}
+          HIGH_SCORE_THRESHOLD = 600  # Agent Scan v0.6+: 100=Low, 300=Medium, 600=High, 1000=Critical
+
+          raw = Path("snyk-scan.json").read_text(encoding="utf-8")
+          print("=== Raw Snyk Agent Scan JSON ===")
+          print(raw)
+          data = json.loads(raw)
+
+          def score_to_level(score):
+              if score is None:
+                  return "UNKNOWN"
+              if score >= 1000:
+                  return "CRITICAL"
+              if score >= 600:
+                  return "HIGH"
+              if score >= 300:
+                  return "MEDIUM"
+              if score > 0:
+                  return "LOW"
+              return "NONE"
+
+          scanned_skills = set()
+          failures = []
+          findings = []
+          high_or_critical = []
+
+          if isinstance(data, dict) and "scan_path_responses" in data:
+              # Agent Scan v0.6+ ScanResponse schema
+              for entry in data.get("scan_path_responses") or []:
+                  path = entry.get("path") or "<unknown>"
+                  err = entry.get("error")
+                  if isinstance(err, dict) and err.get("is_failure", True):
+                      failures.append(f"Path error ({path}): {err.get('message') or err}")
+                  for skill in entry.get("skill_risks") or []:
+                      name = skill.get("name") or Path(path).name
+                      scanned_skills.add(name)
+                      s_err = skill.get("error")
+                      if isinstance(s_err, dict) and s_err.get("is_failure", True):
+                          failures.append(f"Skill error ({name}): {s_err.get('message') or s_err}")
+                      risk_indexes = skill.get("risk_indexes") or {}
+                      if not risk_indexes:
+                          findings.append((name, "(clean)", 0, "NONE", "No risk indicators reported"))
+                      for risk_name, risk_val in risk_indexes.items():
+                          score = risk_val.get("score") if isinstance(risk_val, dict) else None
+                          evidence = (risk_val.get("evidence") if isinstance(risk_val, dict) else str(risk_val)) or ""
+                          level = score_to_level(score)
+                          findings.append((name, risk_name, score, level, evidence))
+                          if score is not None and score >= HIGH_SCORE_THRESHOLD:
+                              high_or_critical.append((name, risk_name, score, level, evidence))
+          elif isinstance(data, dict):
+              # Legacy v0.5.x path-keyed schema fallback
+              for path, entry in data.items():
+                  if not isinstance(entry, dict):
+                      continue
+                  err = entry.get("error")
+                  if isinstance(err, dict) and err.get("is_failure", True):
+                      failures.append(f"Path error ({path}): {err.get('message') or err}")
+                  for srv in entry.get("servers") or []:
+                      name = srv.get("name") or Path(path).name
+                      scanned_skills.add(name)
+                      s_err = srv.get("error")
+                      if isinstance(s_err, dict) and s_err.get("is_failure", True):
+                          failures.append(f"Skill error ({name}): {s_err.get('message') or s_err}")
+                  for issue in entry.get("issues") or []:
+                      code = issue.get("code", "")
+                      msg = issue.get("message", "")
+                      sev = (issue.get("severity") or ("HIGH" if code.startswith("E") or code == "W007" else "MEDIUM")).upper()
+                      skill_name = Path(path).name
+                      findings.append((skill_name, code, None, sev, msg))
+                      if sev in {"HIGH", "CRITICAL"} or code.startswith("E") or code == "W007":
+                          high_or_critical.append((skill_name, code, None, sev, msg))
+          else:
+              failures.append(f"Unexpected JSON root type: {type(data).__name__}")
+
+          missing_skills = sorted(EXPECTED_SKILLS - scanned_skills)
+          if missing_skills:
+              failures.append(f"Expected skills missing from scan output: {', '.join(missing_skills)}")
+
+          summary_lines = [
+              "### Snyk Agent Scan Results",
+              "",
+              f"- Scanned skills: `{', '.join(sorted(scanned_skills)) or 'none'}`",
+              f"- HIGH/CRITICAL findings: **{len(high_or_critical)}**",
+              f"- Operational failures: **{len(failures)}**",
+              "",
+              "| Skill | Indicator | Score | Level | Evidence |",
+              "| --- | --- | --- | --- | --- |",
+          ]
+          for name, indicator, score, level, evidence in findings:
+              clean_evidence = evidence.replace("\n", " ").replace("|", "\\|")
+              score_str = "-" if score is None else str(score)
+              summary_lines.append(f"| `{name}` | `{indicator}` | {score_str} | **{level}** | {clean_evidence} |")
+
+          if failures:
+              summary_lines.extend(["", "#### Failures"])
+              for f in failures:
+                  summary_lines.append(f"- {f}")
+
+          summary = "\n".join(summary_lines) + "\n"
+          print("\n" + summary)
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(summary)
+
+          if failures or high_or_critical:
+              if high_or_critical:
+                  print(f"ERROR: Found {len(high_or_critical)} HIGH/CRITICAL finding(s).", file=sys.stderr)
+              if failures:
+                  print(f"ERROR: Encountered {len(failures)} scan failure(s).", file=sys.stderr)
+              sys.exit(1)
+
+          print("PASS: 0 HIGH/CRITICAL findings across all scanned skills.")
+          PY
