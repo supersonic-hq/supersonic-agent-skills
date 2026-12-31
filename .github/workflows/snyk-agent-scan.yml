@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           uvx snyk-agent-scan@latest version
-          uvx snyk-agent-scan@latest scan --skills --json \
+          uvx snyk-agent-scan@latest scan --skills --json --verbose \
             skills/supersonic \
             skills/supersonic-init \
             skills/supersonic-worker \
