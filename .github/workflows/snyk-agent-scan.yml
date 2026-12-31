@@ -46,11 +46,24 @@ jobs:
         run: |
           set -euo pipefail
           uvx snyk-agent-scan@latest version
-          uvx snyk-agent-scan@latest scan --skills --json --verbose \
+          set +e
+          uvx snyk-agent-scan@latest scan --skills --json \
             skills/supersonic \
             skills/supersonic-init \
             skills/supersonic-worker \
             > snyk-scan.json
+          status=$?
+          set -e
+          if [ "$status" -eq 36 ]; then
+            echo "v0.7.x returned exit code 36 (429 daily usage limit); checking v0.5.17 fallback..." >&2
+            uvx snyk-agent-scan@0.5.17 scan --skills --json \
+              skills/supersonic \
+              skills/supersonic-init \
+              skills/supersonic-worker \
+              > snyk-scan.json
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
 
       - name: Evaluate scan findings (fail on HIGH / CRITICAL)
         if: steps.auth.outputs.available == 'true'
