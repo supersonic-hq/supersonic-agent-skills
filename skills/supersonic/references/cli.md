@@ -100,7 +100,7 @@ Standing role-listener presence (`supersonic workers heartbeat|stop|list --json`
   - `supersonic recurring delete <recurring-id> [--project <id>] [--board <id|key>] [--json]` — delete a schedule (`manage_recurring_tasks` `action: "delete"`).
 - **Attachments (`read_attachment`, `upload_attachment`):**
   - `supersonic attachments read <attachment-id> [--out <path>] [--project <id>] [--json] [--readonly]` — read metadata and short-lived download URL, or download bytes to `--out`.
-  - `supersonic attachments upload [file] [--content-type <mime>] [--filename <name>] [--mode <presign|inline|complete>] [--attachment-id <uuid>] [--project <id>] [--json]` — default `presign` runs `presign` → unauthenticated storage `PUT` (stripping `Authorization`) → `complete` and returns embeddable `markdown`; `inline` uploads base64 `<= 2 MB`.
+  - `supersonic attachments upload [file] [--display <inline|attachment>] [--content-type <mime>] [--filename <name>] [--mode <presign|inline|complete>] [--attachment-id <uuid>] [--project <id>] [--json]` — default `presign` runs `presign` → unauthenticated storage `PUT` (stripping `Authorization`) → `complete` and returns embeddable `markdown`; `inline` uploads base64 `<= 2 MB`. `--display inline` (default for images/videos) compresses and embeds `![...]`; `--display attachment` preserves original uncompressed bytes, skips compression, raises the image limit to 50 MB, forces download, and emits `[...]` (non-media files default to `attachment`).
 
 ## Safe non-interactive operational commands and TTY guardrails
 
